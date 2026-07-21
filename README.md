@@ -1,6 +1,6 @@
-# Expense Manager App - Flutter
+# k27-group3-5-app-quan-ly-chi-tieu
 
-App quản lý chi tiêu cá nhân đơn giản bằng Flutter.
+App Quản lý Chi tiêu cá nhân (Flutter Frontend + Django REST Backend).
 
 ## Chức năng
 
@@ -9,19 +9,11 @@ App quản lý chi tiêu cá nhân đơn giản bằng Flutter.
 - Xem tổng thu, tổng chi, số dư
 - Lọc theo danh mục
 - Xóa giao dịch
-- Lưu dữ liệu cục bộ bằng shared_preferences
+- Đồng bộ dữ liệu qua Django REST API Backend & lưu dữ liệu cục bộ
 
 ## Cách chạy
 
 ```bash
 flutter pub get
 flutter run
-```
-
-## File chính
-
-Code chính nằm trong:
-
-```text
-lib/main.dart
 ```
