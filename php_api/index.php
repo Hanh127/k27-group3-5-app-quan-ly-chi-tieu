@@ -19,8 +19,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 $method = $_SERVER['REQUEST_METHOD'];
-$uri    = trim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
-$parts  = explode('/', $uri);
+$uri = trim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
+$parts = explode('/', $uri);
 
 // Loại bỏ prefix nếu chạy trong subdirectory
 $apiIndex = array_search('app_qlct', $parts);
@@ -29,21 +29,22 @@ if ($apiIndex !== false) {
 }
 
 $resource = $parts[0] ?? '';
-$param    = $parts[1] ?? null;
+$param = $parts[1] ?? null;
 
 $body = json_decode(file_get_contents('php://input'), true) ?? [];
 
 $conn = getConnection();
 
-function respond($data, $code = 200) {
+function respond($data, $code = 200)
+{
     http_response_code($code);
     echo json_encode($data, JSON_UNESCAPED_UNICODE);
     exit();
 }
 
-// ======================================================
+// =====================================================
 // ROUTING
-// ======================================================
+// =====================================================
 switch ($resource) {
 
     // ---------- USERS ----------
@@ -55,13 +56,15 @@ switch ($resource) {
                 $stmt->bind_param('s', $param);
                 $stmt->execute();
                 $row = $stmt->get_result()->fetch_assoc();
-                if (!$row) respond(['error' => 'User not found'], 404);
+                if (!$row)
+                    respond(['error' => 'User not found'], 404);
                 respond($row);
             } else {
                 // GET /users
                 $result = $conn->query('SELECT username, phone, email, gender, role, created_at FROM users ORDER BY created_at DESC');
                 $users = [];
-                while ($row = $result->fetch_assoc()) $users[] = $row;
+                while ($row = $result->fetch_assoc())
+                    $users[] = $row;
                 respond($users);
             }
         }
@@ -91,20 +94,22 @@ switch ($resource) {
                 $stmt->execute();
                 $result = $stmt->get_result();
                 $txs = [];
-                while ($row = $result->fetch_assoc()) $txs[] = $row;
+                while ($row = $result->fetch_assoc())
+                    $txs[] = $row;
                 respond($txs);
             } else {
                 // GET /transactions - tất cả (admin)
                 $result = $conn->query('SELECT t.*, u.username FROM transactions t JOIN users u ON t.username = u.username ORDER BY t.date DESC LIMIT 500');
                 $txs = [];
-                while ($row = $result->fetch_assoc()) $txs[] = $row;
+                while ($row = $result->fetch_assoc())
+                    $txs[] = $row;
                 respond($txs);
             }
         }
         if ($method === 'POST') {
             // POST /transactions - lưu batch cho 1 user
             $username = $body['username'] ?? '';
-            $txList   = $body['transactions'] ?? [];
+            $txList = $body['transactions'] ?? [];
             // Xóa giao dịch cũ của user rồi insert mới
             $stmt = $conn->prepare('DELETE FROM transactions WHERE username = ?');
             $stmt->bind_param('s', $username);
@@ -141,14 +146,16 @@ switch ($resource) {
             $stmt->execute();
             $notifs = [];
             $result = $stmt->get_result();
-            while ($row = $result->fetch_assoc()) $notifs[] = $row;
+            while ($row = $result->fetch_assoc())
+                $notifs[] = $row;
             respond($notifs);
         }
         if ($method === 'GET') {
             // GET /notifications - tất cả (admin)
             $result = $conn->query('SELECT * FROM notifications ORDER BY createdAt DESC');
             $notifs = [];
-            while ($row = $result->fetch_assoc()) $notifs[] = $row;
+            while ($row = $result->fetch_assoc())
+                $notifs[] = $row;
             respond($notifs);
         }
         if ($method === 'POST') {
@@ -177,22 +184,22 @@ switch ($resource) {
     // ---------- STATS (admin dashboard) ----------
     case 'stats':
         $userCount = $conn->query('SELECT COUNT(*) as c FROM users WHERE role != "admin"')->fetch_assoc()['c'];
-        $income    = $conn->query('SELECT COALESCE(SUM(amount), 0) as s FROM transactions WHERE type = "income"')->fetch_assoc()['s'];
-        $expense   = $conn->query('SELECT COALESCE(SUM(amount), 0) as s FROM transactions WHERE type = "expense"')->fetch_assoc()['s'];
-        $txCount   = $conn->query('SELECT COUNT(*) as c FROM transactions')->fetch_assoc()['c'];
+        $income = $conn->query('SELECT COALESCE(SUM(amount), 0) as s FROM transactions WHERE type = "income"')->fetch_assoc()['s'];
+        $expense = $conn->query('SELECT COALESCE(SUM(amount), 0) as s FROM transactions WHERE type = "expense"')->fetch_assoc()['s'];
+        $txCount = $conn->query('SELECT COUNT(*) as c FROM transactions')->fetch_assoc()['c'];
         respond([
-            'userCount'   => (int)$userCount,
-            'totalIncome' => (float)$income,
-            'totalExpense'=> (float)$expense,
-            'txCount'     => (int)$txCount,
-            'balance'     => (float)$income - (float)$expense,
+            'userCount' => (int) $userCount,
+            'totalIncome' => (float) $income,
+            'totalExpense' => (float) $expense,
+            'txCount' => (int) $txCount,
+            'balance' => (float) $income - (float) $expense,
         ]);
 
     // ---------- DEFAULT ----------
     default:
         respond([
-            'api'     => 'Expense Manager API v1.0',
-            'status'  => 'running',
+            'api' => 'Expense Manager API v1.0',
+            'status' => 'running',
             'endpoints' => [
                 'GET    /users',
                 'GET    /users/{username}',
